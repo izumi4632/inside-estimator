@@ -67,20 +67,18 @@ using Optim
 """
 function logistic_regression_for_two_matrices(distinctness, rarity, result, D=1.701)
 
-  function logistic_equation(param, distinctnessⱼ, rarityⱼ)
-    1 / (1 + exp(-D * distinctnessⱼ * (param - rarityⱼ)))
+  function logistic_equation(β, distinctnessⱼ, rarityⱼ)
+    1 / (1 + exp(-D * distinctnessⱼ * (β - rarityⱼ)))
   end
 
-  function maximum_likelihood_estimator(distinctness, rarity, resultᵢ)
-    D * sum([distinctness[j] * (resultᵢ[j] - logistic_equation(param, distinctness[j], rarity[j])) for j ∈ axes(distinctness)])
+  function log_posterior_derivative(β, resultᵢ)
+    -β + D * sum(distinctness[j] * (resultᵢ[j] - logistic_equation(β, distinctness[j], rarity[j])) for j ∈ eachindex(distinctness, rarity, resultᵢ))
   end
 
   function param(resultᵢ)
-    Optim.minimizer(optimize(β -> maximum_likelihood_estimator(distinctness, rarity, resultᵢ) - β, -5.0, 5.0))
+    Optim.minimizer(optimize(β -> abs2(log_posterior_derivative(β, resultᵢ)), -5.0, 5.0))
   end
 
   return [param(resultᵢ) for resultᵢ ∈ result]
 
 end
-
-
